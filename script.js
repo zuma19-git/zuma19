@@ -57,6 +57,29 @@
     revealTargets.forEach(el=>{el.classList.add('reveal');observer.observe(el);});
   }else revealTargets.forEach(el=>el.classList.add('is-visible'));
 
+  // Scramble/decode title effect for the hero name
+  const scrambleTargets=$$('[data-scramble]');
+  const scrambleChars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*';
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  scrambleTargets.forEach((element,index)=>{
+    const finalText=element.dataset.scramble||element.textContent;
+    if(reducedMotion){element.textContent=finalText;return;}
+    const start=performance.now()+index*110;
+    const duration=1150;
+    let frame=0;
+    const decode=now=>{
+      const progress=Math.min(1,Math.max(0,(now-start)/duration));
+      const resolved=Math.floor(progress*finalText.length);
+      element.textContent=[...finalText].map((char,i)=>{
+        if(char===' '||i<resolved)return char;
+        return scrambleChars[Math.floor(Math.random()*scrambleChars.length)];
+      }).join('');
+      if(progress<1){frame=requestAnimationFrame(decode);}
+      else element.textContent=finalText;
+    };
+    frame=requestAnimationFrame(decode);
+  });
+
   const heroArt=$('.hero-art'),heroCard=$('.hero-card');
   if(heroArt&&heroCard&&matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     heroArt.addEventListener('pointermove',event=>{
